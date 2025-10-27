@@ -1,30 +1,61 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:app_calculadora_victor/main.dart';
+import 'package:calculadora_YajanuhaGrefa/main.dart';
+import 'package:flutter/material.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+  Future<void> tapButton(WidgetTester tester, String text) async {
+    await tester.tap(find.byKey(Key('btn_$text')));
     await tester.pump();
+  }
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
+  testWidgets('Suma 2 + 3 = 5', (WidgetTester tester) async {
+    await tester.pumpWidget(const CalculatorApp());
+    await tapButton(tester, '2');
+    await tapButton(tester, '+');
+    await tapButton(tester, '3');
+    await tapButton(tester, '=');
+    expect(find.text('5'), findsOneWidget);
+  });
+
+  testWidgets('Resta 7 - 4 = 3', (WidgetTester tester) async {
+    await tester.pumpWidget(const CalculatorApp());
+    await tapButton(tester, '7');
+    await tapButton(tester, '-');
+    await tapButton(tester, '4');
+    await tapButton(tester, '=');
+    expect(find.text('3'), findsOneWidget);
+  });
+
+  testWidgets('División 8 ÷ 2 = 4', (WidgetTester tester) async {
+    await tester.pumpWidget(const CalculatorApp());
+    await tapButton(tester, '8');
+    await tapButton(tester, '÷');
+    await tapButton(tester, '2');
+    await tapButton(tester, '=');
+    expect(find.text('4'), findsOneWidget);
+  });
+
+  testWidgets('Botón C resetea la pantalla', (WidgetTester tester) async {
+    await tester.pumpWidget(const CalculatorApp());
+    await tapButton(tester, '9');
+    await tapButton(tester, 'C');
+    expect(find.text('0'), findsOneWidget);
+  });
+
+  testWidgets('Botón ⌫ borra el último dígito', (WidgetTester tester) async {
+    await tester.pumpWidget(const CalculatorApp());
+    await tapButton(tester, '1');
+    await tapButton(tester, '2');
+    await tapButton(tester, '⌫');
     expect(find.text('1'), findsOneWidget);
+  });
+
+  testWidgets('Porcentaje 50 % = 0.5', (WidgetTester tester) async {
+    await tester.pumpWidget(const CalculatorApp());
+    await tapButton(tester, '5');
+    await tapButton(tester, '0');
+    await tapButton(tester, '%');
+    await tapButton(tester, '=');
+    expect(find.text('0.5'), findsOneWidget);
   });
 }

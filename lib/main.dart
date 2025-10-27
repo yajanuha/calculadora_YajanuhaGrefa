@@ -12,6 +12,7 @@ class CalculatorApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       debugShowCheckedModeBanner: false,
+      title: 'calculadora_YajanuhaGrefa',
       home: CalculatorScreen(),
     );
   }
@@ -29,11 +30,25 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   String result = '0';
 
   final List<String> buttons = [
-    'C', '⌫', '÷', '×',
-    '7', '8', '9', '-',
-    '4', '5', '6', '+',
-    '1', '2', '3', '=',
-    '0', '.', 
+    '×',
+    '÷',
+    '-',
+    '⌫',
+    '7',
+    '8',
+    '9',
+    'C',
+    '4',
+    '5',
+    '6',
+    '+',
+    '1',
+    '2',
+    '3',
+    '=',
+    '0',
+    '.',
+    '%',
   ];
 
   void _onButtonPressed(String value) {
@@ -55,16 +70,30 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
 
   void _calculateResult() {
     if (userInput.isEmpty) return;
-    String finalInput = userInput;
-    finalInput = finalInput.replaceAll('×', '*');
-    finalInput = finalInput.replaceAll('÷', '/');
+
+    String finalInput = userInput
+        .replaceAll('×', '*')
+        .replaceAll('÷', '/')
+        .replaceAll('%', '/100');
 
     try {
       Parser p = Parser();
       Expression exp = p.parse(finalInput);
       ContextModel cm = ContextModel();
       double eval = exp.evaluate(EvaluationType.REAL, cm);
-      result = eval.toStringAsFixed(eval % 1 == 0 ? 0 : 2);
+      // Formateamos el resultado para que coincida con los tests
+      if (eval % 1 == 0) {
+        result = eval.toInt().toString();
+      } else {
+        result = eval.toStringAsFixed(2);
+        // Eliminamos ceros finales innecesarios
+        if (result.endsWith('0')) {
+          result = result.replaceAll(RegExp(r'0+$'), '');
+        }
+        if (result.endsWith('.')) {
+          result = result.replaceAll(RegExp(r'\.$'), '');
+        }
+      }
     } catch (e) {
       result = 'Error';
     }
@@ -73,113 +102,120 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF4A00E0), Color(0xFF8E2DE2)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+      backgroundColor: const Color(0xFFFFE6F7),
+      body: Center(
+        child: Container(
+          width: 350,
+          height: 600,
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.7),
+            borderRadius: BorderRadius.circular(25),
+            border: Border.all(color: Colors.purple.shade200, width: 2),
           ),
-        ),
-        child: Center(
-          child: Container(
-            width: 350,
-            height: 600,
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.05),
-              borderRadius: BorderRadius.circular(25),
-              border: Border.all(color: Colors.white24, width: 1),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                // Pantalla
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  height: 150,
-                  alignment: Alignment.bottomRight,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        userInput,
-                        style: const TextStyle(
-                          fontSize: 28,
-                          color: Colors.white70,
-                        ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Pantalla
+              Container(
+                padding: const EdgeInsets.all(20),
+                height: 150,
+                alignment: Alignment.bottomRight,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      userInput,
+                      key: const Key('userInput'),
+                      style: const TextStyle(
+                        fontSize: 28,
+                        color: Colors.black54,
                       ),
-                      const SizedBox(height: 10),
-                      Text(
-                        result,
-                        style: const TextStyle(
-                          fontSize: 42,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      result,
+                      key: const Key('resultado'),
+                      style: const TextStyle(
+                        fontSize: 42,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
+              ),
+              // Teclado
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: GridView.builder(
+                    itemCount: buttons.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 4,
+                          crossAxisSpacing: 10,
+                          mainAxisSpacing: 10,
+                        ),
+                    itemBuilder: (context, index) {
+                      final btnText = buttons[index];
+                      final isOperator = [
+                        '÷',
+                        '×',
+                        '-',
+                        '+',
+                        '=',
+                        '%',
+                      ].contains(btnText);
 
-                // Teclado
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: GridView.builder(
-                      itemCount: buttons.length,
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 4,
-                        crossAxisSpacing: 10,
-                        mainAxisSpacing: 10,
-                      ),
-                      itemBuilder: (context, index) {
-                        final btnText = buttons[index];
-                        final isOperator = ['÷', '×', '-', '+', '='].contains(btnText);
-
-                        return GestureDetector(
-                          onTap: () => _onButtonPressed(btnText),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: isOperator
-                                  ? const LinearGradient(
-                                      colors: [Color(0xFFFFA500), Color(0xFFFF4500)],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    )
-                                  : const LinearGradient(
-                                      colors: [Color(0xFF6A5ACD), Color(0xFF836FFF)],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.3),
-                                  offset: const Offset(3, 3),
-                                  blurRadius: 5,
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                              child: Text(
-                                btnText,
-                                style: TextStyle(
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.bold,
-                                  color: isOperator ? Colors.white : Colors.white70,
-                                ),
+                      return GestureDetector(
+                        key: Key('btn_$btnText'),
+                        onTap: () => _onButtonPressed(btnText),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(15),
+                            gradient: isOperator
+                                ? const LinearGradient(
+                                    colors: [
+                                      Color(0xFFDA70D6),
+                                      Color(0xFFBA55D3),
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  )
+                                : const LinearGradient(
+                                    colors: [
+                                      Color(0xFFFADADD),
+                                      Color(0xFFF4BBFF),
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black26,
+                                offset: const Offset(3, 3),
+                                blurRadius: 5,
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: Text(
+                              btnText,
+                              style: TextStyle(
+                                fontSize: 26,
+                                fontWeight: FontWeight.bold,
+                                color: isOperator ? Colors.white : Colors.black,
                               ),
                             ),
                           ),
-                        );
-                      },
-                    ),
+                        ),
+                      );
+                    },
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
